@@ -94,12 +94,12 @@
     "rosetta": [
       {
         "images": {
-          "backend": "ghcr.io/scalio-cloud/scalio-rosetta-dev-backend@sha256:5bee5c3ecf67860daa98eaa8291c6b8c779330019e32ee3d2adf9fb70251b7d4",
-          "frontend": "ghcr.io/scalio-cloud/scalio-rosetta-dev-frontend@sha256:dd81d5bd0c6625a5cce67f3a8747b647dbf372e8ef4e5b13b1368af22c3a2c84"
+          "backend": "ghcr.io/scalio-cloud/scalio-rosetta-dev-backend@sha256:04d009ea79e6359f124d84e577434bab67573ed54eec2b3c4d4f0e792c621803",
+          "frontend": "ghcr.io/scalio-cloud/scalio-rosetta-dev-frontend@sha256:6730f2098b2f24a7af2decd8c80bf6183b1dd8e280c873c371932a0ceab3dbb2"
         },
         "manifest_sha256": "4713e47cf1a9ca4cb0a1f7317b8db17d845e55ff61f14543fbb20d9947d53b00",
         "notes": "",
-        "released": "2026-11-29T21:46:57Z",
+        "released": "2026-11-29T21:53:40Z",
         "setup": "0.1.0",
         "version": "dev-9e7c077"
       }
@@ -108,5 +108,5 @@
   "channel": "dev",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-11-29T21:50:51Z"
+  "updated": "2026-11-29T21:53:40Z"
 }
