@@ -171,6 +171,17 @@
     "rosetta": [
       {
         "images": {
+          "backend": "ghcr.io/scalio-cloud/selfhosted-scaliorosetta-backend@sha256:62111bd89fc1cefb3e78c128f5048856fb5cc8949d456482a8f9d7e87eb3a9a2",
+          "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliorosetta-frontend@sha256:9d138e8d341ba31e23c526f15f5141d823a897f81c009baf33f811d963873ca9"
+        },
+        "manifest_sha256": "4713e47cf1a9ca4cb0a1f7317b8db17d845e55ff61f14543fbb20d9947d53b00",
+        "notes": "https://github.com/Scalio-Cloud/scalio-selfhosted/releases/tag/rosetta-0.4.1",
+        "released": "2026-12-02",
+        "setup": "0.1.0",
+        "version": "0.4.1"
+      },
+      {
+        "images": {
           "backend": "ghcr.io/scalio-cloud/selfhosted-scaliorosetta-backend@sha256:7d0b4e27296befc04d68e54e5ab0d0208dce19ebc9e6e730f262a67e729342de",
           "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliorosetta-frontend@sha256:7799c9acd9629da600a3396ce2c9ef71fb94232cda3915fdfa5ec783960b9143"
         },
@@ -184,5 +195,5 @@
   },
   "format": "scalio.selfhosted-index/v1",
   "key": "8a574227403a",
-  "updated": "2026-12-02T05:15:02Z"
+  "updated": "2026-12-02T05:15:06Z"
 }
