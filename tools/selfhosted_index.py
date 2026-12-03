@@ -19,6 +19,10 @@ key built into the Installer and only then pulls images, by digest. Format: READ
       lab channels dev / rc only (branches channel-dev / channel-rc, staging key, selfhost/H21): replaces the one
       entry of the app with the newest dev build or release candidate
   python tools/selfhosted_index.py verify --public-key <base64> [--index-dir index]
+  python tools/selfhosted_index.py sign-file get.sh
+      writes get.sh.sig (Ed25519 over the bytes of the file, same key as the index, seed from SELFHOSTED_SIGNING_KEY);
+      image/scalio-update.sh runs a downloaded get.sh only with a valid get.sh.sig (workflow «Sign get.sh», BL-1081)
+  python tools/selfhosted_index.py verify-file get.sh --public-key <base64>
 
 Channels (prerelease): `stable` (final versions like 1.3.0, no field in the entry) and
 `prerelease` (Vorabversion: a release candidate like 1.3.0rc2, entry with "channel": "prerelease"; the Installer
@@ -176,6 +180,25 @@ def verify(index_dir: Path, public_b64: str) -> dict:
     return index
 
 
+def sign_file(path: Path, key: Ed25519PrivateKey) -> Path:
+    """Writes <file>.sig: Base64 of the Ed25519 signature over the exact bytes of the file, final newline."""
+    sig_path = path.with_name(path.name + ".sig")
+    sig_path.write_text(base64.b64encode(key.sign(path.read_bytes())).decode() + "\n", encoding="utf-8")
+    return sig_path
+
+
+def verify_file(path: Path, public_b64: str) -> None:
+    """Raises ValueError unless <file>.sig is a valid signature of the file by the given public key."""
+    sig_path = path.with_name(path.name + ".sig")
+    if not sig_path.is_file():
+        raise ValueError(f"{sig_path.name} is missing")
+    sig = base64.b64decode(sig_path.read_text(encoding="utf-8").strip(), validate=True)
+    try:
+        Ed25519PublicKey.from_public_bytes(base64.b64decode(public_b64)).verify(sig, path.read_bytes())
+    except InvalidSignature as e:
+        raise ValueError(f"{path.name}: signature does not match") from e
+
+
 def _checked_manifest(manifest_path: Path, app: str, images: dict[str, str]) -> dict:
     manifest = selfhosted_manifest.load(manifest_path)
     errors = selfhosted_manifest.validate(manifest)
@@ -301,6 +324,11 @@ def main(argv: list[str]) -> int:
     v.add_argument("--public-key", required=True)
     v.add_argument("--channel", default="public", choices=["public", *LAB_CHANNELS])
     v.add_argument("--index-dir", default="index", type=Path)
+    sf = sub.add_parser("sign-file")
+    sf.add_argument("file", type=Path)
+    vf = sub.add_parser("verify-file")
+    vf.add_argument("file", type=Path)
+    vf.add_argument("--public-key", required=True)
     s = sub.add_parser("set")
     s.add_argument("--channel", required=True, choices=list(LAB_CHANNELS))
     s.add_argument("--app", required=True)
@@ -329,10 +357,17 @@ def main(argv: list[str]) -> int:
                 raise ValueError(f"index is for channel {index.get('channel', 'public')}, not {args.channel}")
             print(f"index ok, {sum(len(v) for v in index['apps'].values())} versions")
             return 0
+        if args.cmd == "verify-file":
+            verify_file(args.file, args.public_key)
+            print(f"{args.file.name}: signature ok")
+            return 0
         seed = os.environ.get("SELFHOSTED_SIGNING_KEY", "")
         if not seed:
             raise ValueError("environment variable SELFHOSTED_SIGNING_KEY is missing")
         key = private_key(seed)
+        if args.cmd == "sign-file":
+            print(f"signed {sign_file(args.file, key).name}")
+            return 0
         images = {}
         for item in getattr(args, "image", []):
             comp, _, ref = item.partition("=")

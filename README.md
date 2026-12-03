@@ -6,6 +6,12 @@
   **Scalio Installer**; alles Weitere läuft im Browser.
 - `index.html`, `CNAME`, `.nojekyll`: GitHub Pages hinter `get.scaliocloud.com` (Pages aus `main`, Wurzel). `index.html`
   ist eine Kopie von `get.sh` (nach jeder Änderung `cp get.sh index.html`); `tests/test_site.py` prüft das.
+  `get.sh` installiert im Kanal `public` eine feste Version des Installers (`SETUP_VERSION`, kein `:latest`); «Publish
+  Release» von scalio-setup setzt sie bei jedem Release.
+- `get.sh.sig`: Ed25519-Signatur über die Bytes von `get.sh`, mit demselben Schlüssel wie der Index. Der Workflow
+  «Sign get.sh» schreibt sie nach jeder Änderung an `get.sh` auf `main` (braucht die Org-Secrets
+  `SELFHOSTED_SIGNING_KEY` und `SELFHOSTED_INDEX_TOKEN`). `scalio-update` (ISO, VM-Images) führt eine geladene `get.sh`
+  nur mit gültiger Signatur aus, sonst die vorhandene.
 - `index/`: der signierte Release-Index. Der Scalio Installer liest ihn, prüft die Signatur und holt die Images der
   Apps nur über ihren Digest.
 - `tools/`: Prüfung des App-Manifests und Werkzeug für den Index (Python 3.12+, `pyyaml`, `cryptography`).
@@ -70,6 +76,7 @@ nicht mehr an; wer sie installiert hat, bleibt darauf bis zum nächsten Update.
 
 ```sh
 python tools/selfhosted_index.py verify --public-key <öffentlicher Schlüssel>
+python tools/selfhosted_index.py verify-file get.sh --public-key <öffentlicher Schlüssel>
 ```
 
 Neue Versionen trägt nur der Release-Workflow von Scalio ein.
@@ -93,7 +100,7 @@ sudo SCALIO_CHANNEL=dev bash get.sh
 mit Autoinstall: Es fragt nur Sprache und Tastatur, Netzwerk, das Administrator-Konto und SSH (kein Standardkonto,
 kein Standardpasswort), nimmt die ganze erste Platte, schaltet die Firewall (22, 80, 443) und die automatischen
 Sicherheitsupdates ein. SSH: Wird bei der Installation ein Schlüssel importiert (z. B. von GitHub), geht SSH nur noch mit
-Schlüssel, sonst bleibt die Anmeldung mit Passwort offen (fail2ban). Beim ersten Start holt `scalio-update` die neuste `get.sh` (ohne Internet die vom ISO) und führt sie aus; danach zeigen
+Schlüssel, sonst bleibt die Anmeldung mit Passwort offen (fail2ban). Beim ersten Start holt `scalio-update` die neuste `get.sh` samt `get.sh.sig`, prüft die Signatur (öffentlicher Schlüssel des Index, fest im Image) und führt sie aus (ohne Internet oder ohne gültige Signatur die vom ISO); danach zeigen
 die Konsole vor der Anmeldung und jede Anmeldung (Konsole, SSH) Adresse und Einmal-Code. `sudo scalio-code` gibt einen neuen Anmelde-Code (einmal, 30 Minuten), `sudo scalio-update` aktualisiert den Installer später jederzeit (Apps und Daten
 bleiben). Der Kanal steht in `/opt/scalio-image/channel` (Build mit `SCALIO_CHANNEL`, Standard public).
 

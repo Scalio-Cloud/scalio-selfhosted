@@ -12,15 +12,21 @@
 # Dev-Build oder Release Candidate jeder App, private Images, vorher «docker login ghcr.io»).
 set -euo pipefail
 
+# Version des Scalio Installers im Kanal public: fest gepinnt, kein :latest (BL-1081). «Publish Release» von scalio-setup
+# setzt sie bei jedem Release neu (und kopiert get.sh nach index.html), danach signiert «Sign get.sh» die Datei.
+SETUP_VERSION="1.0.0"
+# Rückfall, wenn das Caddy-Image von Scalio fehlt: dieselbe Caddy-Version wie in scalio-setup caddy/Dockerfile.
+FALLBACK_CADDY="caddy:2.11.9"
 CHANNEL="${SCALIO_CHANNEL:-public}"
 case "$CHANNEL" in
-  public) DEFAULT_IMAGE="ghcr.io/scalio-cloud/scalio-setup:latest"; DEFAULT_CADDY="ghcr.io/scalio-cloud/scalio-setup-caddy:latest" ;;
+  public) DEFAULT_IMAGE="ghcr.io/scalio-cloud/scalio-setup:${SETUP_VERSION}"; DEFAULT_CADDY="ghcr.io/scalio-cloud/scalio-setup-caddy:${SETUP_VERSION}" ;;
+  # Labor-Kanäle: absichtlich der neuste Dev-Build bzw. Release Candidate (private Images, nur Scalio-Laborserver).
   dev) DEFAULT_IMAGE="ghcr.io/scalio-cloud/scalio-setup-dev:latest"; DEFAULT_CADDY="ghcr.io/scalio-cloud/scalio-setup-dev-caddy:latest" ;;
   rc) DEFAULT_IMAGE="ghcr.io/scalio-cloud/scalio-setup-dev:rc"; DEFAULT_CADDY="ghcr.io/scalio-cloud/scalio-setup-dev-caddy:rc" ;;
   *) printf 'Fehler: SCALIO_CHANNEL muss public, dev oder rc sein, nicht %s\n' "$CHANNEL" >&2; exit 1 ;;
 esac
 SETUP_IMAGE="${SCALIO_SETUP_IMAGE:-$DEFAULT_IMAGE}"
-# Caddy mit den DNS-Modulen für «Let's Encrypt über DNS»; fehlt es (ältere Version), läuft das normale caddy:2.
+# Caddy mit den DNS-Modulen für «Let's Encrypt über DNS»; fehlt es (ältere Version), läuft das normale Caddy ($FALLBACK_CADDY).
 CADDY_IMAGE="${SCALIO_CADDY_IMAGE:-$DEFAULT_CADDY}"
 ROOT="${SCALIO_ROOT:-/opt/scalio}"
 NETWORK="scalio-proxy"
@@ -191,8 +197,8 @@ fi
 say "Scalio Installer starten"
 docker pull -q "$SETUP_IMAGE" >/dev/null
 if ! docker pull -q "$CADDY_IMAGE" >/dev/null 2>&1; then
-  say "Hinweis: ${CADDY_IMAGE} nicht erreichbar, nehme caddy:2 (ohne Let's Encrypt über DNS)"
-  CADDY_IMAGE="caddy:2"
+  say "Hinweis: ${CADDY_IMAGE} nicht erreichbar, nehme ${FALLBACK_CADDY} (ohne Let's Encrypt über DNS)"
+  CADDY_IMAGE="$FALLBACK_CADDY"
   docker pull -q "$CADDY_IMAGE" >/dev/null
 fi
 docker rm -f scalio-setup scalio-caddy >/dev/null 2>&1 || true
