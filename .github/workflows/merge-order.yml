@@ -1,0 +1,14 @@
+name: merge-order
+
+# Merge-Reihenfolge (scalio-docs ADR 0055, BL-66): Pflicht-Check «Merge-Reihenfolge», gemeinsamer Workflow in scalio-infra.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  order:
+    uses: Scalio-Cloud/scalio-infra/.github/workflows/merge-order.yml@main
+    secrets: inherit
