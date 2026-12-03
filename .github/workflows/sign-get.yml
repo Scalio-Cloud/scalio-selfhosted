@@ -1,0 +1,66 @@
+name: Sign get.sh
+
+# BL-1081: image/scalio-update.sh (ISO, VM images) runs a downloaded get.sh only with a valid get.sh.sig, signed with
+# the key of the release index (Ed25519, kid 8a574227403a). This workflow signs get.sh after every change on main
+# (and by hand, e.g. the first time) and pushes get.sh.sig to main. Never on pull requests: public repo, forks.
+#
+# Needs, shared with this repo (scalio-infra docs/befehle/selfhosted-index.md):
+#   SELFHOSTED_SIGNING_KEY  org secret, Ed25519 seed of the index
+#   SELFHOSTED_INDEX_TOKEN  org secret, Contents read and write on this repo (push to main, as for the index)
+#   SELFHOSTED_PUBLIC_KEY   repo variable (already used by CI), checks the new signature
+on:
+  push:
+    branches: [main]
+    paths: [get.sh]
+  workflow_dispatch:
+
+concurrency:
+  group: sign-get
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check secrets
+        env:
+          HAS_KEY: ${{ secrets.SELFHOSTED_SIGNING_KEY != '' }}
+          HAS_TOKEN: ${{ secrets.SELFHOSTED_INDEX_TOKEN != '' }}
+          PUBLIC_KEY: ${{ vars.SELFHOSTED_PUBLIC_KEY }}
+        run: |
+          [ "$HAS_KEY" = true ] || { echo "::error::Org secret SELFHOSTED_SIGNING_KEY is not shared with this repo"; exit 1; }
+          [ "$HAS_TOKEN" = true ] || { echo "::error::Org secret SELFHOSTED_INDEX_TOKEN is not shared with this repo"; exit 1; }
+          [ -n "$PUBLIC_KEY" ] || { echo "::error::Repo variable SELFHOSTED_PUBLIC_KEY is not set"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          token: ${{ secrets.SELFHOSTED_INDEX_TOKEN }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -q -r requirements-dev.txt
+      - name: Sign and push
+        env:
+          SELFHOSTED_SIGNING_KEY: ${{ secrets.SELFHOSTED_SIGNING_KEY }}
+          PUBLIC_KEY: ${{ vars.SELFHOSTED_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          git config user.name "scalio-release"
+          git config user.email "scalio-release@users.noreply.github.com"
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            if python tools/selfhosted_index.py verify-file get.sh --public-key "$PUBLIC_KEY" 2>/dev/null; then
+              echo "get.sh.sig is current"; exit 0
+            fi
+            python tools/selfhosted_index.py sign-file get.sh
+            python tools/selfhosted_index.py verify-file get.sh --public-key "$PUBLIC_KEY"
+            git add get.sh.sig
+            git commit -q -m "get.sh signieren ($(sha256sum get.sh | cut -c1-12))"
+            if git push -q origin HEAD:main; then exit 0; fi
+            sleep $((i * 10))
+          done
+          echo "::error::push of get.sh.sig failed"; exit 1
