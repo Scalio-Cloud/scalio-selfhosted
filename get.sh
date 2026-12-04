@@ -15,11 +15,15 @@ set -euo pipefail
 # Version des Scalio Installers im Kanal public: fest gepinnt, kein :latest (BL-1081). «Publish Release» von scalio-setup
 # setzt sie bei jedem Release neu (und kopiert get.sh nach index.html), danach signiert «Sign get.sh» die Datei.
 SETUP_VERSION="1.0.0"
+# Digest (sha256:<64 Hex>) der Images zu dieser Version, leer bis «Publish Release» ihn setzt. Mit Digest zieht Docker
+# genau diese Bytes, auch wenn jemand das Tag in der Registry verbiegt.
+SETUP_DIGEST=""
+CADDY_DIGEST=""
 # Rückfall, wenn das Caddy-Image von Scalio fehlt: dieselbe Caddy-Version wie in scalio-setup caddy/Dockerfile.
 FALLBACK_CADDY="caddy:2.11.9"
 CHANNEL="${SCALIO_CHANNEL:-public}"
 case "$CHANNEL" in
-  public) DEFAULT_IMAGE="ghcr.io/scalio-cloud/scalio-setup:${SETUP_VERSION}"; DEFAULT_CADDY="ghcr.io/scalio-cloud/scalio-setup-caddy:${SETUP_VERSION}" ;;
+  public) DEFAULT_IMAGE="ghcr.io/scalio-cloud/scalio-setup:${SETUP_VERSION}${SETUP_DIGEST:+@${SETUP_DIGEST}}"; DEFAULT_CADDY="ghcr.io/scalio-cloud/scalio-setup-caddy:${SETUP_VERSION}${CADDY_DIGEST:+@${CADDY_DIGEST}}" ;;
   # Labor-Kanäle: absichtlich der neuste Dev-Build bzw. Release Candidate (private Images, nur Scalio-Laborserver).
   dev) DEFAULT_IMAGE="ghcr.io/scalio-cloud/scalio-setup-dev:latest"; DEFAULT_CADDY="ghcr.io/scalio-cloud/scalio-setup-dev-caddy:latest" ;;
   rc) DEFAULT_IMAGE="ghcr.io/scalio-cloud/scalio-setup-dev:rc"; DEFAULT_CADDY="ghcr.io/scalio-cloud/scalio-setup-dev-caddy:rc" ;;
