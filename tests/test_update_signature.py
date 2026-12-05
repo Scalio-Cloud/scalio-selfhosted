@@ -79,3 +79,31 @@ def test_public_channel_is_pinned():
     assert ":latest" not in public and "${SETUP_VERSION}" in public
     assert re.search(r'^FALLBACK_CADDY="caddy:\d+\.\d+\.\d+"$', GET_SH, re.M)
     assert 'CADDY_IMAGE="caddy:2"' not in GET_SH
+
+
+def test_public_channel_digest_is_optional_but_strictly_formatted():
+    """Version + digest (BL-1081 B): the digests are empty until «Publish Release» sets them, then sha256:<64 hex>."""
+    for name in ("SETUP_DIGEST", "CADDY_DIGEST"):
+        m = re.search(rf'^{name}="([^"]*)"$', GET_SH, re.M)
+        assert m, f"{name} missing in get.sh"
+        assert m.group(1) == "" or re.fullmatch(r"sha256:[0-9a-f]{64}", m.group(1)), f"{name} is not a sha256 digest"
+    public = re.search(r"^  public\) (.*)$", GET_SH, re.M).group(1)
+    assert "${SETUP_VERSION}${SETUP_DIGEST:+@${SETUP_DIGEST}}" in public
+    assert "${SETUP_VERSION}${CADDY_DIGEST:+@${CADDY_DIGEST}}" in public
+
+
+def test_public_channel_image_reference_with_and_without_digest():
+    """Run the public case of get.sh for real: tag only without digest, tag@digest with digest."""
+    head = GET_SH.split('SETUP_IMAGE="${SCALIO_SETUP_IMAGE:-$DEFAULT_IMAGE}"')[0]
+    head = head.split("set -euo pipefail\n", 1)[1]
+    digest = "sha256:" + "ab" * 32
+
+    def refs(setup_digest: str) -> str:
+        prog = f'{head}\nSETUP_DIGEST="{setup_digest}"\nCHANNEL=public\n'
+        prog += re.search(r"^case \"\$CHANNEL\" in\n.*?^esac\n", head, re.S | re.M).group(0)
+        prog += 'echo "$DEFAULT_IMAGE"\n'
+        out = subprocess.run(["/bin/bash", "-c", prog], capture_output=True, text=True, check=True)  # noqa: S603
+        return out.stdout.strip()
+
+    assert refs("").endswith(":1.0.0")
+    assert refs(digest).endswith(f":1.0.0@{digest}")
