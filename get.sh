@@ -14,7 +14,7 @@ set -euo pipefail
 
 # Version des Scalio Installers im Kanal public: fest gepinnt, kein :latest (BL-1081). «Publish Release» von scalio-setup
 # setzt sie bei jedem Release neu (und kopiert get.sh nach index.html), danach signiert «Sign get.sh» die Datei.
-SETUP_VERSION="1.0.0"
+SETUP_VERSION="1.0.8"
 # Digest (sha256:<64 Hex>) der Images zu dieser Version, leer bis «Publish Release» ihn setzt. Mit Digest zieht Docker
 # genau diese Bytes, auch wenn jemand das Tag in der Registry verbiegt.
 SETUP_DIGEST=""
