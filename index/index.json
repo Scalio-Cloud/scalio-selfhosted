@@ -16,14 +16,14 @@
     "beacon": [
       {
         "images": {
-          "backend": "ghcr.io/scalio-cloud/scalio-beacon-dev-backend@sha256:2401ccdd34a5deb73e56476ee44355507b795c364a9f588953349fe793751b0d",
-          "frontend": "ghcr.io/scalio-cloud/scalio-beacon-dev-frontend@sha256:c89e31a5bec22867fd27bca37765ab58b46b5b2c3e8aab12dc9b6dd8e2b04eb5"
+          "backend": "ghcr.io/scalio-cloud/scalio-beacon-dev-backend@sha256:4d0c9ff2131cb996a97c67f48f72712b87a975faef44fb3907eb516682bdb976",
+          "frontend": "ghcr.io/scalio-cloud/scalio-beacon-dev-frontend@sha256:70f1c3e46f4df6ef63cf82b04c41c844cf70c455268075dc7c2edc1527c76a3f"
         },
         "manifest_sha256": "a8ebe119ae9f042db7fd456d120bc3da1a7bcbde643f9d8bdafcbd5d75926c69",
         "notes": "",
-        "released": "2026-12-06T03:21:48Z",
+        "released": "2026-12-06T07:58:49Z",
         "setup": "0.1.0",
-        "version": "dev-2cd2760"
+        "version": "dev-074388f"
       }
     ],
     "citadel": [
@@ -108,5 +108,5 @@
   "channel": "dev",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-12-06T07:56:24Z"
+  "updated": "2026-12-06T07:58:49Z"
 }
