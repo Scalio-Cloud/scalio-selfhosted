@@ -3,12 +3,12 @@
     "atrium": [
       {
         "images": {
-          "backend": "ghcr.io/scalio-cloud/scalio-atrium-dev-backend@sha256:012b57239ef08eeb3ec90f424572f4d461479ff495de1aa557006859d3e8d11b",
-          "frontend": "ghcr.io/scalio-cloud/scalio-atrium-dev-frontend@sha256:70aceed677e5123392c37155b0a721ffa8367457317f90686e3411d122e393a3"
+          "backend": "ghcr.io/scalio-cloud/scalio-atrium-dev-backend@sha256:1938589193a9da608b8595b9408cae305a3e5968a73a3702b9128783903ca66e",
+          "frontend": "ghcr.io/scalio-cloud/scalio-atrium-dev-frontend@sha256:f0090500369601c0bbe6438cd3ce54afedfc78d8fd901ded1dec0fb3024cae71"
         },
         "manifest_sha256": "d3dbde624c4af365ee44d42375e397fa1f62a0c488e88d5fc3b75bacc5812808",
         "notes": "",
-        "released": "2026-12-07T04:49:57Z",
+        "released": "2026-12-07T04:57:22Z",
         "setup": "0.1.0",
         "version": "dev-79e0e7d"
       }
@@ -108,5 +108,5 @@
   "channel": "dev",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-12-07T04:49:57Z"
+  "updated": "2026-12-07T04:57:22Z"
 }
