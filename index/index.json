@@ -29,14 +29,14 @@
     "citadel": [
       {
         "images": {
-          "backend": "ghcr.io/scalio-cloud/scalio-citadel-dev-backend@sha256:4b32bbb1e24df89f1c6afe94e414e03bad2a7898dd94facd17b925463559bf8f",
-          "frontend": "ghcr.io/scalio-cloud/scalio-citadel-dev-frontend@sha256:8d99eb6629581ee1d8238cb0e30c59df109ad7dd13c0eac01c8482190f36577b"
+          "backend": "ghcr.io/scalio-cloud/scalio-citadel-dev-backend@sha256:ae58be6cdcdf1128bab51fc9998ad73c18751f02ac35e703d4543f9007c8e561",
+          "frontend": "ghcr.io/scalio-cloud/scalio-citadel-dev-frontend@sha256:d498fe7f7dd8d33becc28d7fadd513addbb620df89ee315778372621a6502e75"
         },
         "manifest_sha256": "650a777da1a0489bfb3952f0048519efde0c38bb96609d8d44cc39783721e872",
         "notes": "",
-        "released": "2026-12-09T08:42:30Z",
+        "released": "2026-12-09T10:18:13Z",
         "setup": "0.1.0",
-        "version": "dev-4a4f1f5"
+        "version": "dev-f223a60"
       }
     ],
     "folio": [
@@ -108,5 +108,5 @@
   "channel": "dev",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-12-09T10:14:04Z"
+  "updated": "2026-12-09T10:18:13Z"
 }
