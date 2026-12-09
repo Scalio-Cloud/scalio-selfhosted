@@ -42,14 +42,14 @@
     "folio": [
       {
         "images": {
-          "backend": "ghcr.io/scalio-cloud/scalio-folio-dev-backend@sha256:2359a12e9664a25bf5b7dc89bd743b4ca93942f215427b35092afedb71b42bdd",
-          "frontend": "ghcr.io/scalio-cloud/scalio-folio-dev-frontend@sha256:25539a61b9bcee11511d6d4f900c424c7b5810043b4f2a0a0aac6023c5485a53"
+          "backend": "ghcr.io/scalio-cloud/scalio-folio-dev-backend@sha256:6f1005ab5b07523fed944066de04f87e5f96dc8c6aea931df9f6682f50fa3dca",
+          "frontend": "ghcr.io/scalio-cloud/scalio-folio-dev-frontend@sha256:4d1474439aa3c14bbe5de060cab0c70fa6651ddf2cf0c7f924abc06cd1d8e9bf"
         },
         "manifest_sha256": "cdeb1f0bb22ed4017f121c2e72b522fbc531d393394319ade81ae2612fa35663",
         "notes": "",
-        "released": "2026-12-09T15:45:36Z",
+        "released": "2026-12-09T17:42:03Z",
         "setup": "0.1.0",
-        "version": "dev-2f5cc98"
+        "version": "dev-a37af4a"
       }
     ],
     "foundry": [
@@ -108,5 +108,5 @@
   "channel": "dev",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-12-09T17:38:18Z"
+  "updated": "2026-12-09T17:42:03Z"
 }
