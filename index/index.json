@@ -4,13 +4,13 @@
       {
         "images": {
           "backend": "ghcr.io/scalio-cloud/scalio-atrium-dev-backend@sha256:c720ceb5d6a02ac4a366f554acd9455cad94a490b7fa635f5196fd82cf9ac5ec",
-          "frontend": "ghcr.io/scalio-cloud/scalio-atrium-dev-frontend@sha256:f853a3ae4be1a9d133f5d20000c26478196d4ef580dfa16e53a80a94916567b4"
+          "frontend": "ghcr.io/scalio-cloud/scalio-atrium-dev-frontend@sha256:953dc79277eb67b32d6677dd0dae9151006fd0e169430a080c0f0b6cce3857f1"
         },
         "manifest_sha256": "d3dbde624c4af365ee44d42375e397fa1f62a0c488e88d5fc3b75bacc5812808",
         "notes": "",
-        "released": "2026-12-13T06:05:15Z",
+        "released": "2026-12-13T08:22:33Z",
         "setup": "0.1.0",
-        "version": "dev-f00a07c"
+        "version": "dev-0c8678e"
       }
     ],
     "beacon": [
@@ -108,5 +108,5 @@
   "channel": "dev",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-12-13T08:03:22Z"
+  "updated": "2026-12-13T08:22:33Z"
 }
