@@ -117,7 +117,7 @@ def test_unknown_top_level_key_is_an_error():
     ("memory_mb", 0, "memory_mb"),
     ("memory_mb", "1536", "memory_mb"),
     ("memory_mb", True, "memory_mb"),
-    ("database", "postgres", "database"),
+    ("database", "mysql", "database"),
     ("public", "proxy", "public"),
     ("port", 0, "port"),
     ("port", 70000, "port"),
@@ -191,6 +191,12 @@ def test_mongo_service_is_added_by_the_installer():
     services = copy.deepcopy(MANIFEST["services"])
     services["mongo"] = {"image": "mongo"}
     assert "'mongo' is added by the installer" in schema_errors(manifest(services=services))
+
+
+def test_postgres_service_is_added_by_the_installer():
+    services = copy.deepcopy(MANIFEST["services"])
+    services["postgres"] = {"image": "postgres"}
+    assert "'postgres' is added by the installer" in schema_errors(manifest(database="postgres", services=services))
 
 
 @pytest.mark.parametrize("key,value", [
@@ -366,6 +372,43 @@ def test_mongo_database_matches_the_engine():
     t = template()
     t["services"] = [s for s in t["services"] if not s["name"].endswith("_mongo")]
     assert "database is 'mongo', docker.json has no mongo service" in compare_errors(t=t)
+
+
+def test_postgres_manifest_and_template_pass():
+    env = dict(MANIFEST["env"])
+    env.pop("MONGO_URL")
+    env.pop("DB_NAME")
+    env["DATABASE_URL"] = "{{postgres_url}}"
+    m = manifest(database="postgres", env=env)
+    assert sm.check_schema(m) == []
+
+    t = template()
+    for s in t["services"]:
+        if s["name"].endswith("_mongo"):
+            s["name"] = "saas_tenant_{{.ID}}_postgres"
+            s["image"] = "postgres:16"
+        elif "envs" in s:
+            s["envs"] = [e for e in s["envs"] if not e.startswith(("MONGO_URL=", "DB_NAME="))]
+            if s["name"].endswith(("_backend", "_worker")):
+                s["envs"].append("DATABASE_URL=postgresql://app:{{.DBPassword}}@saas_tenant_{{.ID}}_postgres:5432/app")
+    assert sm.compare(m, t) == []
+
+
+def test_postgres_database_matches_the_engine():
+    m = manifest(database="postgres")
+    assert "database is 'postgres', docker.json has no postgres service" in compare_errors(m=m)
+
+    t = template()
+    for s in t["services"]:
+        if s["name"].endswith("_mongo"):
+            s["name"] = "saas_tenant_{{.ID}}_postgres"
+            s["image"] = "postgres:16"
+    assert "database is 'mongo', docker.json has no mongo service" in compare_errors(t=t)
+
+
+def test_template_with_only_postgres_is_an_error():
+    t = {"services": [{"name": "saas_tenant_{{.ID}}_postgres", "image": "postgres:16"}]}
+    assert "docker.json has no services besides postgres" in compare_errors(m=manifest(database="postgres"), t=t)
 
 
 def test_template_without_services_is_an_error():

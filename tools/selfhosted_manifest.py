@@ -6,7 +6,7 @@
 
 1. Schema: apiVersion scalio.app/v1, services, ports, secrets, RAM, healthcheck, volumes, minimum setup version,
    placeholders, no host ports, no Docker socket, no privileges.
-2. Comparison with the engine template backend/tenant_template/docker.json (ADR 0067): same services (without mongo),
+2. Comparison with the engine template backend/tenant_template/docker.json (ADR 0067): same services (without mongo/postgres),
    same image components and commands, every engine variable in the manifest or SaaS-only, engine license in
    license_env, engine secrets (derive…) under secrets with the same format, public service, port and volumes.
 
@@ -37,9 +37,9 @@ REQUIRED_TOP = ("apiVersion", "app", "product", "setup", "memory_mb", "database"
 SERVICE_KEYS = {"image", "env", "environment", "command", "healthcheck", "expose"}
 SECRET_KEYS = {"name", "format"}
 VOLUME_KEYS = {"service", "path"}
-DATABASES = {"mongo"}  # postgres follows with Kontor
+DATABASES = {"mongo", "postgres"}
 SECRET_FORMATS = {"hex", "b64", "fernet"}
-PLACEHOLDERS = {"mongo_url", "public_url", "setup_code", "app_links"}
+PLACEHOLDERS = {"mongo_url", "postgres_url", "public_url", "setup_code", "app_links"}
 
 # Variables only the SaaS engine sets; the installer does not need them (format, section «App-Manifest»).
 SAAS_PREFIXES = ("SAAS_", "PROVISION_", "ERROR_REPORT_")
@@ -225,8 +225,8 @@ def check_schema(manifest: dict) -> list[str]:
         if not (isinstance(name, str) and SERVICE_NAME.match(name)):
             errors.append(f"service name {name!r} must be lower case")
             continue
-        if name == "mongo":
-            errors.append("service 'mongo' is added by the installer (database: mongo), do not list it")
+        if name in DATABASES:
+            errors.append(f"service {name!r} is added by the installer (database: {name}), do not list it")
         if not isinstance(spec, dict):
             errors.append(f"{where} must be a mapping")
             continue
@@ -333,7 +333,7 @@ def compare(manifest: dict, template: dict) -> list[str]:
     license_env = manifest.get("license_env")
 
     engine: dict[str, dict] = {}
-    has_mongo = False
+    engine_dbs: set[str] = set()
     for s in template.get("services") or []:
         if not isinstance(s, dict):
             continue
@@ -341,15 +341,18 @@ def compare(manifest: dict, template: dict) -> list[str]:
         if not m:
             errors.append(f"docker.json: service name {s.get('name')!r} is not saas_tenant_{{{{.ID}}}}_<name>")
             continue
-        if m["name"] == "mongo":
-            has_mongo = True
+        if m["name"] in DATABASES:
+            engine_dbs.add(m["name"])
             continue
         engine[m["name"]] = s
     if not engine:
-        return errors + ["docker.json has no services besides mongo" if has_mongo else "docker.json has no services"]
+        if engine_dbs:
+            return errors + [f"docker.json has no services besides {', '.join(sorted(engine_dbs))}"]
+        return errors + ["docker.json has no services"]
 
-    if manifest.get("database") == "mongo" and not has_mongo:
-        errors.append("database is 'mongo', docker.json has no mongo service")
+    db = manifest.get("database")
+    if db in DATABASES and db not in engine_dbs:
+        errors.append(f"database is {db!r}, docker.json has no {db} service")
 
     for name in sorted(set(services) - set(engine)):
         errors.append(f"service {name} is in the manifest but not in docker.json")
