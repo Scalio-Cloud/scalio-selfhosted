@@ -30,7 +30,7 @@ app: citadel
 product: Scalio Citadel
 setup: 0.1.0          # kleinste Version des Scalio Installers
 memory_mb: 1536       # RAM inkl. Datenbank
-database: mongo       # ein mongo:7-Container nur für diese App
+database: mongo       # mongo (mongo:7) oder postgres (postgres:16), nur für diese App
 public: frontend      # Dienst hinter dem Hostnamen der App (über Caddy)
 port: 80
 secrets:              # erzeugt der Installer einmal, stehen auf dem Notfallblatt
@@ -50,7 +50,7 @@ volumes:
   - {service: backend, path: /data/storage}
 ```
 
-Platzhalter: `{{mongo_url}}`, `{{public_url}}`, `{{setup_code}}`, `{{app_links}}`, `{{secret.<NAME>}}`. Keine Ports
+Platzhalter: `{{mongo_url}}`, `{{postgres_url}}`, `{{public_url}}`, `{{setup_code}}`, `{{app_links}}`, `{{secret.<NAME>}}`. Keine Ports
 auf dem Host, kein Docker-Socket, keine Host-Pfade. Prüfen:
 
 ```sh

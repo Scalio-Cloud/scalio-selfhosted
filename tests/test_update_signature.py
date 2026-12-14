@@ -94,6 +94,7 @@ def test_public_channel_digest_is_optional_but_strictly_formatted():
 
 def test_public_channel_image_reference_with_and_without_digest():
     """Run the public case of get.sh for real: tag only without digest, tag@digest with digest."""
+    version = re.search(r'^SETUP_VERSION="(\d+\.\d+\.\d+)"$', GET_SH, re.M).group(1)
     head = GET_SH.split('SETUP_IMAGE="${SCALIO_SETUP_IMAGE:-$DEFAULT_IMAGE}"')[0]
     head = head.split("set -euo pipefail\n", 1)[1]
     digest = "sha256:" + "ab" * 32
@@ -105,5 +106,5 @@ def test_public_channel_image_reference_with_and_without_digest():
         out = subprocess.run(["/bin/bash", "-c", prog], capture_output=True, text=True, check=True)  # noqa: S603
         return out.stdout.strip()
 
-    assert refs("").endswith(":1.0.0")
-    assert refs(digest).endswith(f":1.0.0@{digest}")
+    assert refs("").endswith(f":{version}")
+    assert refs(digest).endswith(f":{version}@{digest}")
