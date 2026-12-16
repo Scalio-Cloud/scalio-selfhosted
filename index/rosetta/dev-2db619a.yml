@@ -5,7 +5,7 @@ setup: 0.1.0
 memory_mb: 2048
 database: mongo
 public: frontend
-port: 80
+port: 8080
 secrets:
   - {name: JWT_SECRET, format: hex}
   - {name: BLOB_MASTER_KEY, format: b64}
