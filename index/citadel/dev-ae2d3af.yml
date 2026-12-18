@@ -3,15 +3,14 @@ app: citadel
 product: Scalio Citadel
 setup: 0.1.0
 memory_mb: 1536
-database: mongo
+database: postgres
 public: frontend
 port: 8080
 secrets:
   - {name: JWT_SECRET, format: hex}
 license_env: CITADEL_LICENSE_KEY
 env:
-  MONGO_URL: "{{mongo_url}}"
-  DB_NAME: citadel
+  DATABASE_URL: "{{postgres_url}}"
   JWT_SECRET: "{{secret.JWT_SECRET}}"
   APP_PUBLIC_URL: "{{public_url}}"
   SETUP_CODE: "{{setup_code}}"
@@ -24,10 +23,6 @@ services:
     env: common
     healthcheck: /api/health
     expose: 8001
-  worker:
-    image: backend
-    command: [python, -m, worker]
-    env: common
   frontend:
     image: frontend
     environment:
