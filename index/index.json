@@ -17,13 +17,13 @@
       {
         "images": {
           "backend": "ghcr.io/scalio-cloud/scalio-beacon-dev-backend@sha256:458f1dbf91e2f9c624e3f7d67608f217d3c68534edc59f888a327da0c940c62a",
-          "frontend": "ghcr.io/scalio-cloud/scalio-beacon-dev-frontend@sha256:c89d6b0e634273255d3e872523b217ae77172b78ab11e1cd22602ea16c7c1771"
+          "frontend": "ghcr.io/scalio-cloud/scalio-beacon-dev-frontend@sha256:65fb1576fc0180b6dc0a9ad80d5ef8e3bfaf3e8126d36b18170161b91f38f060"
         },
         "manifest_sha256": "8d059e2860567cba27595cee671e2c92c67029f58e424b41c79447ccb1a16a05",
         "notes": "",
-        "released": "2026-12-19T13:20:52Z",
+        "released": "2026-12-19T13:51:50Z",
         "setup": "0.1.0",
-        "version": "dev-4f4292f"
+        "version": "dev-8597fe8"
       }
     ],
     "citadel": [
@@ -108,5 +108,5 @@
   "channel": "dev",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-12-19T13:31:46Z"
+  "updated": "2026-12-19T13:51:50Z"
 }
