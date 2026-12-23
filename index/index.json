@@ -82,13 +82,13 @@
       {
         "images": {
           "backend": "ghcr.io/scalio-cloud/scalio-pulse-dev-backend@sha256:012cfe91e24f156d5fde8e5c8a7d88875213f660b77d8de09bf58fd393f30fe1",
-          "frontend": "ghcr.io/scalio-cloud/scalio-pulse-dev-frontend@sha256:3d8efe2fc50774212da4c1c257f5d09d84b3aebbc34b636a9fccd2b7b3721efb"
+          "frontend": "ghcr.io/scalio-cloud/scalio-pulse-dev-frontend@sha256:c1254b5f2b7a63daaf143cc36fdd649654665dd87daffa1af5b60e71300d236f"
         },
         "manifest_sha256": "40d074543254aa78819d4913a780424d8ee480e2edd8c6daa3dcd86862a0cc4a",
         "notes": "",
-        "released": "2026-12-23T09:10:26Z",
+        "released": "2026-12-23T11:12:35Z",
         "setup": "0.1.0",
-        "version": "dev-bd4ed85"
+        "version": "dev-ba79ec2"
       }
     ],
     "rosetta": [
@@ -108,5 +108,5 @@
   "channel": "dev",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-12-23T10:44:45Z"
+  "updated": "2026-12-23T11:12:35Z"
 }
