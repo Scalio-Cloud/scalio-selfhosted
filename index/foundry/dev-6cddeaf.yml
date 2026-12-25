@@ -8,18 +8,18 @@ public: frontend
 port: 8080
 secrets:
   - {name: JWT_SECRET, format: hex}
+  - {name: ENCRYPTION_KEY, format: hex}
   - {name: FOUNDRY_ENCRYPTION_KEY, format: fernet}
 license_env: FOUNDRY_LICENSE_KEY
 env:
   DATABASE_URL: "{{postgres_url}}"
   JWT_SECRET: "{{secret.JWT_SECRET}}"
+  ENCRYPTION_KEY: "{{secret.ENCRYPTION_KEY}}"
   APP_PUBLIC_URL: "{{public_url}}"
+  FRONTEND_URL: "{{public_url}}"
   SETUP_CODE: "{{setup_code}}"
   SCALIO_APP_LINKS: "{{app_links}}"
   FOUNDRY_ENCRYPTION_KEY: "{{secret.FOUNDRY_ENCRYPTION_KEY}}"
-  PORTAL_URL: "{{public_url}}"
-  COOKIE_SECURE: "true"
-  DEMO_DATA: "false"
 services:
   backend:
     image: backend
