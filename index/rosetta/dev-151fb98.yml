@@ -10,6 +10,7 @@ secrets:
   - {name: JWT_SECRET, format: hex}
   - {name: BLOB_MASTER_KEY, format: b64}
   - {name: WEBHOOK_CRON_SECRET, format: hex}
+  - {name: ENCRYPTION_KEY, format: hex}
 license_env: ROSETTA_LICENSE_KEY
 env:
   DATABASE_URL: "{{postgres_url}}"
@@ -21,6 +22,7 @@ env:
   CORS_ORIGINS: "{{public_url}}"
   BLOB_MASTER_KEY: "{{secret.BLOB_MASTER_KEY}}"
   WEBHOOK_CRON_SECRET: "{{secret.WEBHOOK_CRON_SECRET}}"
+  ENCRYPTION_KEY: "{{secret.ENCRYPTION_KEY}}"
   STORAGE_ROOT: /data/storage
   COOKIE_SECURE: "true"
 services:
