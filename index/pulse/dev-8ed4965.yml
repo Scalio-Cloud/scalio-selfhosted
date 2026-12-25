@@ -8,10 +8,12 @@ public: frontend
 port: 8080
 secrets:
   - {name: JWT_SECRET, format: hex}
+  - {name: ENCRYPTION_KEY, format: hex}
 license_env: PULSE_LICENSE_KEY
 env:
   DATABASE_URL: "{{postgres_url}}"
   JWT_SECRET: "{{secret.JWT_SECRET}}"
+  ENCRYPTION_KEY: "{{secret.ENCRYPTION_KEY}}"
   APP_PUBLIC_URL: "{{public_url}}"
   SETUP_CODE: "{{setup_code}}"
   SCALIO_APP_LINKS: "{{app_links}}"
