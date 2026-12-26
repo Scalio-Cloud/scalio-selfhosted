@@ -124,6 +124,15 @@ def test_lab_channel_checks_versions_and_images(tmp_path, key):
     assert si.read(tmp_path / "rc", "rc")["apps"]["citadel"][0]["version"] == "0.3.3rc1"
 
 
+def test_lab_channel_takes_the_rust_backend_image(tmp_path, key):
+    """Rust apps build scalio-<app>-dev-backend-rs; the service in the manifest is still called backend."""
+    rs = LAB["backend"].replace("-dev-backend@", "-dev-backend-rs@")
+    _set(tmp_path, key, images={**LAB, "backend": rs})
+    assert si.read(tmp_path, "dev")["apps"]["citadel"][0]["images"]["backend"] == rs
+    with pytest.raises(ValueError, match="scalio-citadel-dev-frontend"):
+        _set(tmp_path / "no", key, images={**LAB, "frontend": LAB["frontend"].replace("@", "-rs@")})
+
+
 def test_channels_never_mix(tmp_path, key):
     _set(tmp_path / "dev", key)
     with pytest.raises(ValueError, match="channel dev, not public"):

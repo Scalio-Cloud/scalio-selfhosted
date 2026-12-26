@@ -63,7 +63,7 @@ _CHANNELS = {"stable": STABLE, "release": STABLE, "prerelease": PRERELEASE}
 _DIGEST_REF = re.compile(r"^ghcr\.io/scalio-cloud/selfhosted-scalio[a-z0-9]+-[a-z]+@sha256:[0-9a-f]{64}$")
 # Lab channels: the private build images of the app, newest dev build (dev-<sha>) or release candidate.
 LAB_CHANNELS = {"dev": re.compile(r"^dev-[0-9a-f]{7}$"), "rc": re.compile(r"^\d+\.\d+\.\d+rc\d+$")}
-_LAB_REF = re.compile(r"^ghcr\.io/scalio-cloud/scalio-[a-z0-9]+-dev-[a-z]+@sha256:[0-9a-f]{64}$")
+_LAB_REF = re.compile(r"^ghcr\.io/scalio-cloud/scalio-[a-z0-9]+-dev-[a-z]+(?:-rs)?@sha256:[0-9a-f]{64}$")
 
 
 def _version_key(v: str) -> tuple[int, ...]:
@@ -257,7 +257,9 @@ def set_lab(index_dir: Path, channel: str, app: str, version: str, manifest_path
         raise ValueError(f"version {version!r} is not a {channel} build ({want})")
     manifest = _checked_manifest(manifest_path, app, images)
     for comp, ref in images.items():
-        if not _LAB_REF.match(ref) or f"/scalio-{app}-dev-{comp}@" not in ref:
+        # Rust apps build their backend as backend-rs (ADR 0150).
+        names = (comp, f"{comp}-rs") if comp == "backend" else (comp,)
+        if not _LAB_REF.match(ref) or not any(f"/scalio-{app}-dev-{n}@" in ref for n in names):
             raise ValueError(f"image {comp}: {ref!r} is not ghcr.io/scalio-cloud/scalio-{app}-dev-{comp}@sha256:…")
     index = read(index_dir, channel)
     stamp = now or dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
