@@ -350,6 +350,10 @@ def compare(manifest: dict, template: dict) -> list[str]:
             return errors + [f"docker.json has no services besides {', '.join(sorted(engine_dbs))}"]
         return errors + ["docker.json has no services"]
 
+    template_db = template.get("database")
+    if isinstance(template_db, str) and template_db in DATABASES:
+        engine_dbs.add(template_db)
+
     db = manifest.get("database")
     if db in DATABASES and db not in engine_dbs:
         errors.append(f"database is {db!r}, docker.json has no {db} service")

@@ -394,6 +394,26 @@ def test_postgres_manifest_and_template_pass():
     assert sm.compare(m, t) == []
 
 
+def test_postgres_top_level_database_without_service_passes():
+    env = dict(MANIFEST["env"])
+    env.pop("MONGO_URL")
+    env.pop("DB_NAME")
+    env["DATABASE_URL"] = "{{postgres_url}}"
+    m = manifest(database="postgres", env=env)
+    assert sm.check_schema(m) == []
+
+    t = template()
+    t["database"] = "postgres"
+    t["services"] = [s for s in t["services"] if not s["name"].endswith("_mongo")]
+    for s in t["services"]:
+        if "envs" in s:
+            s["envs"] = [e for e in s["envs"] if not e.startswith(("MONGO_URL=", "DB_NAME="))]
+            if s["name"].endswith(("_backend", "_worker")):
+                s["envs"].append("DATABASE_URL={{.PostgresURL}}")
+    assert sm.compare(m, t) == []
+    assert "database is 'mongo', docker.json has no mongo service" in compare_errors(t=t)
+
+
 def test_postgres_database_matches_the_engine():
     m = manifest(database="postgres")
     assert "database is 'postgres', docker.json has no postgres service" in compare_errors(m=m)
