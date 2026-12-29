@@ -16,12 +16,12 @@ key built into the Installer and only then pulls images, by digest. Format: READ
   python tools/selfhosted_index.py withdraw --app citadel --version 0.4.0 --reason "…"
   python tools/selfhosted_index.py set --channel dev --app citadel --version dev-1a2b3c4 --manifest scalio-app.yml \
       --image backend=ghcr.io/scalio-cloud/scalio-citadel-dev-backend@sha256:... [--index-dir index]
-      lab channels dev / rc only (branches channel-dev / channel-rc, staging key, selfhost/H21): replaces the one
+      lab channels dev / rc only (branches channel-dev / channel-rc, staging key): replaces the one
       entry of the app with the newest dev build or release candidate
   python tools/selfhosted_index.py verify --public-key <base64> [--index-dir index]
   python tools/selfhosted_index.py sign-file get.sh
       writes get.sh.sig (Ed25519 over the bytes of the file, same key as the index, seed from SELFHOSTED_SIGNING_KEY);
-      image/scalio-update.sh runs a downloaded get.sh only with a valid get.sh.sig (workflow «Sign get.sh», BL-1081)
+      image/scalio-update.sh runs a downloaded get.sh only with a valid get.sh.sig (workflow «Sign get.sh»)
   python tools/selfhosted_index.py verify-file get.sh --public-key <base64>
 
 Channels (prerelease): `stable` (final versions like 1.3.0, no field in the entry) and
@@ -101,7 +101,7 @@ def check_version(version: str, chan: str) -> None:
 
 
 def _check_prerelease_is_ahead(versions: list[dict], app: str, version: str) -> None:
-    """A Vorabversion must be newer than the newest release: nobody could update to it (no downgrade, ADR 0115)."""
+    """A Vorabversion must be newer than the newest release: nobody could update to it (no downgrade)."""
     best = newest(versions, STABLE)
     if best and _version_key(version) <= _version_key(best):
         raise ValueError(f"{app} {version} is not newer than the release {best} in the index, no prerelease")
@@ -118,7 +118,7 @@ def plan(index: dict, app: str, version: str, chan: str, allowed: set[str]) -> d
         raise ValueError(f"{app} {version} is already in the index; a version never changes")
     if chan == PRERELEASE:
         if app not in allowed:
-            raise ValueError(f"{app} has no 'prerelease: true' in scalio-infra releases/products.yml, no prerelease")
+            raise ValueError(f"{app} has no 'prerelease: true' enabled, no prerelease")
         _check_prerelease_is_ahead(versions, app, version)
         return {"channel": PRERELEASE, "latest": "false", "prerelease": "true"}
     best = newest(versions, STABLE)
@@ -257,7 +257,7 @@ def set_lab(index_dir: Path, channel: str, app: str, version: str, manifest_path
         raise ValueError(f"version {version!r} is not a {channel} build ({want})")
     manifest = _checked_manifest(manifest_path, app, images)
     for comp, ref in images.items():
-        # Rust apps build their backend as backend-rs (ADR 0150).
+        # Rust apps build their backend as backend-rs.
         names = (comp, f"{comp}-rs") if comp == "backend" else (comp,)
         if not _LAB_REF.match(ref) or not any(f"/scalio-{app}-dev-{n}@" in ref for n in names):
             raise ValueError(f"image {comp}: {ref!r} is not ghcr.io/scalio-cloud/scalio-{app}-dev-{comp}@sha256:…")

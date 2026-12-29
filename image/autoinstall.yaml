@@ -1,7 +1,7 @@
-# Ubuntu Server autoinstall of the Scalio ISO (selfhost/H23). Asks only what has no safe default: language and
+# Ubuntu Server autoinstall of the Scalio ISO. Asks only what has no safe default: language and
 # keyboard, network, the administrator account (no default account or password) and SSH. The whole first disk is used.
 # After the first boot, scalio-firstboot installs Docker and Scalio Installer (get.sh from this ISO) and shows the
-# address and the one-time code on the console.
+# address on the console (the one-time setup code is shown after login or via `sudo scalio-code`).
 autoinstall:
   version: 1
   interactive-sections:

@@ -1,6 +1,6 @@
 name: VM images
 
-# Scalio VM images (selfhost/H8): Ubuntu cloud image with get.sh, first-boot service and console account wizard, as
+# Scalio VM images: Ubuntu cloud image with get.sh, first-boot service and console account wizard, as
 # VHDX (Hyper-V Gen 2), OVA (VMware, Proxmox, VirtualBox) and qcow2 (Proxmox, KVM). Public repo: GitHub-hosted
 # runners (free). Every build boots the OVA disk (BIOS) and the VHDX (UEFI) in QEMU/KVM before anything is kept.
 # The images are workflow artifacts for 14 days; a release (or a manual run with "upload") also puts them next to the

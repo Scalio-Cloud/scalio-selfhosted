@@ -1,9 +1,9 @@
 name: ISO
 
-# Scalio ISO (selfhost/H23): Ubuntu Server with autoinstall, get.sh and the first-boot service. Public repo: runs on
+# Scalio ISO: Ubuntu Server with autoinstall, get.sh and the first-boot service. Public repo: runs on
 # GitHub-hosted runners (free). Started by hand or by a release of the Installer (installer-<version>). The ISO is
 # kept as a workflow artifact for 14 days. A release (or a manual run with "upload") also puts it into the public
-# Cloudflare R2 bucket scalio-iso (H23), the two newest versions;
+# Cloudflare R2 bucket scalio-iso, keeping the two newest versions;
 # needs the secrets R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and the variables R2_ACCOUNT_ID, R2_PUBLIC_URL.
 on:
   workflow_dispatch:

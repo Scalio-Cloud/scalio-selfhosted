@@ -4,15 +4,15 @@
 # Prüft das System (Ubuntu 24.04/26.04, Debian 12/13), installiert Docker aus dem offiziellen Docker-Repository,
 # legt /opt/scalio an und startet Caddy und den Scalio Installer. Alles Weitere läuft im Browser. Das Script ändert
 # nichts ausser Docker, /opt/scalio, der Firewall (nur wenn ufw aktiv ist: 80 und 443 öffnen) und den automatischen
-# Sicherheits-Updates (unattended-upgrades, Neustart nur im Wartungsfenster, das der Installer einstellt; selfhost/H11).
+# Sicherheits-Updates (unattended-upgrades, Neustart nur im Wartungsfenster, das der Installer einstellt).
 # Es legt keinen Fernzugang für Scalio an.
 #
 # Variablen (optional): SCALIO_SETUP_IMAGE (Image von Setup), SCALIO_CADDY_IMAGE (Image von Caddy),
 # SCALIO_SKIP_DOCKER=1 (Docker nicht installieren), SCALIO_SKIP_UPDATES=1 (keine automatischen Updates), SCALIO_ROOT (Standard /opt/scalio), SCALIO_CHANNEL (public, Standard; dev und rc nur für Scalio-Laborserver: neuster
-# Dev-Build oder Release Candidate jeder App, private Images, vorher «docker login ghcr.io»).
+# Dev-Build oder Release Candidate jeder App, private Images, vorher «docker login ghcr.io»), SCALIO_HIDE_CODE=1 (Einmal-Code nicht ausgeben, z. B. beim automatischen Erststart-Log).
 set -euo pipefail
 
-# Version des Scalio Installers im Kanal public: fest gepinnt, kein :latest (BL-1081). «Publish Release» von scalio-setup
+# Version des Scalio Installers im Kanal public: fest gepinnt, kein :latest. «Publish Release» von scalio-setup
 # setzt sie bei jedem Release neu (und kopiert get.sh nach index.html), danach signiert «Sign get.sh» die Datei.
 SETUP_VERSION="1.0.20"
 # Digest (sha256:<64 Hex>) der Images zu dieser Version, leer bis «Publish Release» ihn setzt. Mit Digest zieht Docker
@@ -47,20 +47,6 @@ case "${ID}:${VERSION_ID}" in
   ubuntu:24.04|ubuntu:26.04|debian:12|debian:13) ;;
   *) fail "${PRETTY_NAME:-unbekanntes System} wird nicht unterstützt (Ubuntu 24.04/26.04 oder Debian 12/13)" ;;
 esac
-
-# MongoDB 5+ (z. B. Scalio Citadel) braucht eine CPU mit AVX. Fehlt das Flag (Proxmox-Standard kvm64/x86-64-v2-AES, alte CPUs),
-# startet MongoDB nur mit «Illegal instruction». Nur ein Hinweis: Apps ohne MongoDB laufen weiter, der Installer lehnt die anderen ab.
-# SCALIO_CPUINFO (nur für Tests) ersetzt /proc/cpuinfo.
-check_avx() {
-  [ "$(uname -m)" = x86_64 ] || return 0
-  local info="${SCALIO_CPUINFO:-/proc/cpuinfo}"
-  [ -r "$info" ] || return 0
-  grep -qE '^flags[[:space:]]*:.*[[:space:]]avx([[:space:]]|$)' "$info" && return 0
-  say "Hinweis: Diese CPU meldet kein AVX. MongoDB 5+ (z. B. Scalio Citadel) startet darauf nicht (\"Illegal instruction\")."
-  echo "  Abhilfe: Proxmox: Hardware > Processors > Type \"host\". Hyper-V: Prozessor-Kompatibilitätsmodus ausschalten."
-  echo "           VMware: EVC-Stufe mit AVX wählen. Der Installer lässt Apps mit MongoDB ohne AVX nicht zu."
-}
-check_avx
 
 MEM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
 [ "$MEM_MB" -ge 3500 ] || say "Hinweis: nur ${MEM_MB} MB RAM. Für eine App sind 4 GB empfohlen."
@@ -126,7 +112,7 @@ fi
 
 docker network inspect "$NETWORK" >/dev/null 2>&1 || docker network create "$NETWORK" >/dev/null
 
-# Sicherheits-Updates und Wartungsfenster (selfhost/H11): unattended-upgrades installiert die Updates jede Nacht, startet
+# Sicherheits-Updates und Wartungsfenster: unattended-upgrades installiert die Updates jede Nacht, startet
 # aber nie selbst neu. scalio-maintenance läuft stündlich, schreibt den Zustand für den Installer
 # ($ROOT/setup/host-status.json) und startet den Server nur neu, wenn ein Update das verlangt und das Fenster aus
 # $ROOT/setup/maintenance.json (Standard Sonntag 03:00) gerade offen ist.
@@ -136,14 +122,14 @@ if [ "${SCALIO_SKIP_UPDATES:-}" != 1 ]; then
     apt-get update -qq && apt-get install -y -qq unattended-upgrades >/dev/null
   fi
   cat > /etc/apt/apt.conf.d/52scalio-unattended <<'APT'
-// Scalio (selfhost/H11): security updates every night; the restart happens in the window of scalio-maintenance.
+// Scalio: security updates every night; the restart happens in the window of scalio-maintenance.
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 Unattended-Upgrade::Automatic-Reboot "false";
 APT
   cat > /usr/local/sbin/scalio-maintenance <<'MAINT'
 #!/usr/bin/env bash
-# Scalio: state of the OS updates for the Installer and the restart in the maintenance window (selfhost/H11).
+# Scalio: state of the OS updates for the Installer and the restart in the maintenance window.
 set -euo pipefail
 ROOT="${SCALIO_ROOT:-/opt/scalio}"
 CFG="$ROOT/setup/maintenance.json"
@@ -239,7 +225,9 @@ IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 echo
 say "Scalio Installer läuft."
 echo "  Im Browser öffnen:   https://${IP:-<IP dieses Servers>}  (Zertifikatswarnung beim ersten Aufruf bestätigen)"
-if [ -n "$CODE" ]; then
+if [ "${SCALIO_HIDE_CODE:-}" = 1 ]; then
+  echo "  Einmal-Code:         nach Anmeldung sichtbar oder sudo scalio-code"
+elif [ -n "$CODE" ]; then
   echo "  Einmal-Code:         $CODE"
 else
   echo "  Einmal-Code:         $CODE_CMD"

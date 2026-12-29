@@ -1,4 +1,4 @@
-# Example manifest (test data for tools/selfhosted_manifest.py), contract: scalio-docs interfaces/scalio-app-manifest.md
+# Example manifest (test data for tools/selfhosted_manifest.py), format: scalio.app/v1
 apiVersion: scalio.app/v1
 app: example
 product: Scalio Example

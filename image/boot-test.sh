@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Boot test of a Scalio VM image in QEMU/KVM (selfhost/H8). The image itself stays unchanged (copy-on-write overlay).
+# Boot test of a Scalio VM image in QEMU/KVM. The image itself stays unchanged (copy-on-write overlay).
 #   image/boot-test.sh <disk.qcow2|.vmdk|.vhdx> [bios|uefi]
 # A NoCloud seed adds a throwaway test user with a fresh SSH key, as Proxmox or VMware would. Checks: boots, SSH works,
 # no account with a password, ufw and fail2ban on, disk grown, first-boot service ran get.sh up to Docker.

@@ -30,27 +30,31 @@ app: citadel
 product: Scalio Citadel
 setup: 0.1.0          # kleinste Version des Scalio Installers
 memory_mb: 1536       # RAM inkl. Datenbank
-database: mongo       # mongo (mongo:7) oder postgres (postgres:16), nur für diese App
+database: postgres    # PostgreSQL (postgres:16), nur für diese App
 public: frontend      # Dienst hinter dem Hostnamen der App (über Caddy)
-port: 80
+port: 8080
 secrets:              # erzeugt der Installer einmal, stehen auf dem Notfallblatt
-  - {name: JWT_SECRET, format: hex}   # hex | b64 | fernet, je 32 Byte
+  - {name: JWT_SECRET, format: hex}       # hex | b64 | fernet, je 32 Byte
+  - {name: ENCRYPTION_KEY, format: hex}
 license_env: CITADEL_LICENSE_KEY
 env:                  # für alle Dienste mit «env: common»
-  MONGO_URL: "{{mongo_url}}"
+  DATABASE_URL: "{{postgres_url}}"
   JWT_SECRET: "{{secret.JWT_SECRET}}"
+  ENCRYPTION_KEY: "{{secret.ENCRYPTION_KEY}}"
   APP_PUBLIC_URL: "{{public_url}}"
+  FRONTEND_URL: "{{public_url}}"
   SETUP_CODE: "{{setup_code}}"
   SCALIO_APP_LINKS: "{{app_links}}"
+  ALLOW_REGISTRATION: "false"
 services:
   backend:  {image: backend, env: common, healthcheck: /api/health, expose: 8001}
-  worker:   {image: backend, env: common, command: [python, -m, worker]}
   frontend: {image: frontend, environment: {BACKEND_URL: "http://backend:8001"}}
-volumes:
-  - {service: backend, path: /data/storage}
 ```
 
-Platzhalter: `{{mongo_url}}`, `{{postgres_url}}`, `{{public_url}}`, `{{setup_code}}`, `{{app_links}}`, `{{secret.<NAME>}}`. Keine Ports
+Aktuelle Scalio-Apps (`0.5.x` bzw. `1.5.x`) laufen auf Rust und PostgreSQL: kein MongoDB, keine AVX-CPU-Anforderung und
+kein MongoDB-zu-PostgreSQL-Migrationspfad nötig.
+
+Platzhalter: `{{postgres_url}}`, `{{public_url}}`, `{{setup_code}}`, `{{app_links}}`, `{{secret.<NAME>}}`. Keine Ports
 auf dem Host, kein Docker-Socket, keine Host-Pfade. Prüfen:
 
 ```sh
@@ -79,7 +83,10 @@ python tools/selfhosted_index.py verify --public-key <öffentlicher Schlüssel>
 python tools/selfhosted_index.py verify-file get.sh --public-key <öffentlicher Schlüssel>
 ```
 
-Neue Versionen trägt nur der Release-Workflow von Scalio ein.
+Neue Versionen trägt nur der Release-Workflow von Scalio ein. Hinweis zum Stand: Der signierte Index in `index/` enthält
+derzeit noch die veröffentlichten `0.4.x`-/`1.4.9`-Versionen; die Rust/PostgreSQL-Releases (`0.5.x`/`1.5.x`) sowie
+weitere Apps (z. B. `kontor`, `crew`, `gateway`) folgen über den signierten Release-Workflow, sobald ihre
+`selfhosted-*`-Images gebaut und freigegeben sind (Vorab-Builds auf Rust/PostgreSQL liegen bereits im Kanal `rc`).
 
 ### Labor-Kanäle
 
@@ -100,8 +107,8 @@ sudo SCALIO_CHANNEL=dev bash get.sh
 mit Autoinstall: Es fragt nur Sprache und Tastatur, Netzwerk, das Administrator-Konto und SSH (kein Standardkonto,
 kein Standardpasswort), nimmt die ganze erste Platte, schaltet die Firewall (22, 80, 443) und die automatischen
 Sicherheitsupdates ein. SSH: Wird bei der Installation ein Schlüssel importiert (z. B. von GitHub), geht SSH nur noch mit
-Schlüssel, sonst bleibt die Anmeldung mit Passwort offen (fail2ban). Beim ersten Start holt `scalio-update` die neuste `get.sh` samt `get.sh.sig`, prüft die Signatur (öffentlicher Schlüssel des Index, fest im Image) und führt sie aus (ohne Internet oder ohne gültige Signatur die vom ISO); danach zeigen
-die Konsole vor der Anmeldung und jede Anmeldung (Konsole, SSH) Adresse und Einmal-Code. `sudo scalio-code` gibt einen neuen Anmelde-Code (einmal, 30 Minuten), `sudo scalio-update` aktualisiert den Installer später jederzeit (Apps und Daten
+Schlüssel, sonst bleibt die Anmeldung mit Passwort offen (fail2ban). Beim ersten Start holt `scalio-update` die neuste `get.sh` samt `get.sh.sig`, prüft die Signatur (öffentlicher Schlüssel des Index, fest im Image) und führt sie aus (ohne Internet oder ohne gültige Signatur die vom ISO); danach zeigt
+die Konsole vor der Anmeldung die Adresse und Hinweise (ohne den Einmal-Code im Klartext oder im Log). Nach der Anmeldung (Konsole, SSH) zeigt `motd` Adresse und, solange noch niemand angemeldet war, den Einmal-Code. `sudo scalio-code` gibt einen neuen Anmelde-Code (einmal, 30 Minuten), `sudo scalio-update` aktualisiert den Installer später jederzeit (Apps und Daten
 bleiben). Der Kanal steht in `/opt/scalio-image/channel` (Build mit `SCALIO_CHANNEL`, Standard public).
 
 ```sh
@@ -129,7 +136,7 @@ Wie beim ISO: kein Standardkonto, kein Standardpasswort, Firewall 22/80/443, fai
 (Neustart nur im Wartungsfenster des Installers). Ein Konto kommt entweder über cloud-init (Proxmox «Cloud-Init», VMware
 vApp-Felder «password» / «public-keys») oder beim ersten Start auf der Konsole: Tastatur, Benutzername, Passwort und auf
 Wunsch die SSH-Schlüssel eines GitHub-Kontos. SSH geht nur mit Schlüssel. Danach richtet `scalio-firstboot` den Installer
-ein und die Konsole zeigt Adresse und Einmal-Code.
+ein und die Konsole zeigt vor der Anmeldung die Adresse; der Einmal-Code erscheint erst nach der Anmeldung oder über `sudo scalio-code`.
 
 ```sh
 image/build-vm.sh             # braucht curl, gpg, qemu-utils, libguestfs-tools, zip (als root)
@@ -145,5 +152,5 @@ und den ersten Start; die Platten bleiben 14 Tage als Artefakt, ein Release legt
 
 ```sh
 python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/pytest -q && .venv/bin/ruff check tools tests
+.venv/bin/pytest -q && .venv/bin/ruff check tools tests && bash -n get.sh image/*.sh
 ```

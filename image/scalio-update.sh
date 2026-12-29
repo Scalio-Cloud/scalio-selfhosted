@@ -45,4 +45,4 @@ else
   echo "Hinweis: neuste get.sh oder ihre Signatur nicht erreichbar, nehme die vorhandene ($DIR/get.sh)."
 fi
 [ -f "$DIR/get.sh" ] || { echo "Fehler: keine get.sh in $DIR, Abbruch." >&2; exit 1; }
-SCALIO_CHANNEL="$CHANNEL" bash "$DIR/get.sh"
+SCALIO_CHANNEL="$CHANNEL" SCALIO_HIDE_CODE="${SCALIO_HIDE_CODE:-}" bash "$DIR/get.sh"
