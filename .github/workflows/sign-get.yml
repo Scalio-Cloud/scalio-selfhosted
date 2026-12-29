@@ -1,10 +1,10 @@
 name: Sign get.sh
 
-# BL-1081: image/scalio-update.sh (ISO, VM images) runs a downloaded get.sh only with a valid get.sh.sig, signed with
+# image/scalio-update.sh (ISO, VM images) runs a downloaded get.sh only with a valid get.sh.sig, signed with
 # the key of the release index (Ed25519, kid 8a574227403a). This workflow signs get.sh after every change on main
 # (and by hand, e.g. the first time) and pushes get.sh.sig to main. Never on pull requests: public repo, forks.
 #
-# Needs, shared with this repo (scalio-infra docs/befehle/selfhosted-index.md):
+# Required secrets and repository variable:
 #   SELFHOSTED_SIGNING_KEY  org secret, Ed25519 seed of the index
 #   SELFHOSTED_INDEX_TOKEN  org secret, Contents read and write on this repo (push to main, as for the index)
 #   SELFHOSTED_PUBLIC_KEY   repo variable (already used by CI), checks the new signature

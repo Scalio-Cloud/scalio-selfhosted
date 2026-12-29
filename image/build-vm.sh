@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Scalio VM images (selfhost/H8): the official Ubuntu cloud image, checked against Ubuntu's signed
+# Builds the Scalio VM images: the official Ubuntu cloud image, checked against Ubuntu's signed
 # SHA256SUMS, plus get.sh, the first-boot service, the console account wizard and the hardening of the ISO (ufw
 # 22/80/443, fail2ban, unattended-upgrades without own restart). No default account or password: cloud-init data
 # (Proxmox, VMware vApp, Azure) still works, otherwise scalio-account asks on the console.

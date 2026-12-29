@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Scalio ISO (selfhost/H23): the official Ubuntu Server ISO, checked against Ubuntu's signed SHA256SUMS,
+# Builds the Scalio ISO: the official Ubuntu Server ISO, checked against Ubuntu's signed SHA256SUMS,
 # plus autoinstall.yaml, get.sh and the first-boot service. Needs curl, gpg and xorriso.
 #   image/build-iso.sh [out.iso]        UBUNTU_RELEASE (default 26.04), UBUNTU_ISO_DIR (cache folder, default .iso-cache),
 #                                       SCALIO_CHANNEL (public, default; dev/rc for Scalio lab servers)

@@ -1,4 +1,4 @@
-"""scalio-update runs a downloaded get.sh only with a valid get.sh.sig (BL-1081), and get.sh pins its images."""
+"""scalio-update runs a downloaded get.sh only with a valid get.sh.sig, and get.sh pins its images."""
 import base64
 import json
 import re
@@ -82,7 +82,7 @@ def test_public_channel_is_pinned():
 
 
 def test_public_channel_digest_is_optional_but_strictly_formatted():
-    """Version + digest (BL-1081 B): the digests are empty until «Publish Release» sets them, then sha256:<64 hex>."""
+    """Version + digest: the digests are empty until «Publish Release» sets them, then sha256:<64 hex>."""
     for name in ("SETUP_DIGEST", "CADDY_DIGEST"):
         m = re.search(rf'^{name}="([^"]*)"$', GET_SH, re.M)
         assert m, f"{name} missing in get.sh"

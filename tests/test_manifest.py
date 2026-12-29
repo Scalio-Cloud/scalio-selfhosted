@@ -1,7 +1,7 @@
 """Self-hosted app manifest selfhosted/scalio-app.yml (format scalio.app/v1, see README.md).
 
 tools/selfhosted_manifest.py checks the schema of the manifest and compares it with the engine template
-backend/tenant_template/docker.json (ADR 0067). The example app in tests/fixtures/selfhosted-app passes; every test
+backend/tenant_template/docker.json. The example app in tests/fixtures/selfhosted-app passes; every test
 breaks one rule on a copy of it.
 """
 import copy

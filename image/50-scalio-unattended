@@ -1,4 +1,4 @@
-// Scalio ISO (selfhost/H11): security updates every night. The restart happens only in the maintenance window of
+// Scalio ISO: security updates every night. The restart happens only in the maintenance window of
 // scalio-maintenance (get.sh, set in the Installer; default Sunday 03:00).
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";

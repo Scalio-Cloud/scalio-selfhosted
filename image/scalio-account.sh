@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# First boot of the Scalio VM image (VHDX/OVA, selfhost/H8): there is no default account. If cloud-init did not create
+# First boot of the Scalio VM image (VHDX/OVA): there is no default account. If cloud-init did not create
 # a usable one (Proxmox cloud-init, VMware vApp "password"/"public-keys", Azure), this asks on the console for the
 # keyboard, an administrator (name and password) and optionally SSH keys from GitHub or Launchpad. Runs once.
 #   SCALIO_ACCOUNT_CHECK=1 scalio-account.sh   only answers whether an account is there (exit 0) or not (exit 1)
@@ -52,5 +52,5 @@ if [ -n "$GH" ] && printf '%s' "$GH" | grep -Eq '^[A-Za-z0-9-]{1,39}$'; then
 fi
 touch "$DONE"
 printf '\n  Konto %s angelegt. Der Scalio Installer wird im Hintergrund eingerichtet;\n' "$NAME"
-printf '  Adresse und Einmal-Code erscheinen gleich über der Anmeldung.\n\n'
+printf '  Adresse erscheint gleich über der Anmeldung; Einmal-Code nach der Anmeldung oder mit sudo scalio-code.\n\n'
 sleep 3
