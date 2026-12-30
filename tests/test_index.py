@@ -1,5 +1,7 @@
 import base64
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -9,6 +11,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import selfhosted_index as si  # noqa: E402
+import selfhosted_manifest as sm  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
 DIGEST = "sha256:" + "a" * 64
@@ -255,3 +258,63 @@ def test_cli_plan_and_prerelease(tmp_path, key, monkeypatch, capsys):
     assert si.main(args + [f"--image={k}={v}" for k, v in IMAGES.items()]) == 0
     assert "added citadel 0.5.0rc2 (prerelease)" in capsys.readouterr().out
     assert si.read(tmp_path)["apps"]["citadel"][0]["channel"] == "prerelease"
+
+
+def test_committed_index_signature_and_manifests_are_valid():
+    update_sh = (ROOT / "image" / "scalio-update.sh").read_text(encoding="utf-8")
+    pub = re.search(r'^PUBLIC_KEY="([A-Za-z0-9+/=]{44})"$', update_sh, re.M).group(1)
+    index_dir = ROOT / "index"
+    index = si.verify(index_dir, pub)
+    assert index["apps"], "committed index must list at least one app"
+    for app, entries in index["apps"].items():
+        for entry in entries:
+            manifest_path = index_dir / app / f"{entry['version']}.yml"
+            assert manifest_path.is_file(), f"missing manifest {manifest_path}"
+            raw = manifest_path.read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == entry["manifest_sha256"]
+            assert sm.validate_file(manifest_path) == []
+            manifest = sm.load_manifest(manifest_path)
+            wanted = {svc["image"] for svc in manifest["services"].values()}
+            assert set(entry["images"]) == wanted
+
+
+def test_add_postgres_05x_release_and_new_apps(tmp_path, key):
+    """0.5.x PostgreSQL manifests (and new apps kontor/crew/gateway) work cleanly with plan and add."""
+    _add(tmp_path, key, "0.4.1")
+    pg_manifest = DATA / "citadel-05x-scalio-app.yml"
+    planned = si.plan(si.read(tmp_path), "citadel", "0.5.9", "release", set())
+    assert planned == {"channel": "stable", "latest": "true", "prerelease": "false"}
+
+    si.add(tmp_path, "citadel", "0.5.9", pg_manifest, IMAGES,
+           "https://example.invalid/citadel-0.5.9", key, released="2026-12-30", now="2026-12-30T20:00:00Z")
+    index = si.verify(tmp_path, si.public_key_b64(key))
+    assert [v["version"] for v in index["apps"]["citadel"]] == ["0.5.9", "0.4.1"]
+    assert sm.load_manifest(tmp_path / "citadel" / "0.5.9.yml")["database"] == "postgres"
+
+    base_yaml = pg_manifest.read_text(encoding="utf-8")
+    for app, product, version in (
+        ("kontor", "Scalio Kontor", "0.5.7"),
+        ("crew", "Scalio Crew", "0.5.12"),
+        ("gateway", "Scalio Gateway", "0.1.6"),
+    ):
+        app_manifest = tmp_path / f"{app}.yml"
+        app_manifest.write_text(
+            base_yaml.replace("app: citadel", f"app: {app}")
+            .replace("product: Scalio Citadel", f"product: {product}")
+            .replace("CITADEL_LICENSE_KEY", f"{app.upper()}_LICENSE_KEY"),
+            encoding="utf-8",
+        )
+        app_images = {
+            "backend": f"ghcr.io/scalio-cloud/selfhosted-scalio{app}-backend@{DIGEST}",
+            "frontend": f"ghcr.io/scalio-cloud/selfhosted-scalio{app}-frontend@{DIGEST}",
+        }
+        assert si.plan(si.read(tmp_path), app, version, "release", set()) == {
+            "channel": "stable", "latest": "true", "prerelease": "false",
+        }
+        si.add(tmp_path, app, version, app_manifest, app_images,
+               f"https://example.invalid/{app}-{version}", key,
+               released="2026-12-30", now="2026-12-30T20:00:00Z")
+        verified = si.verify(tmp_path, si.public_key_b64(key))
+        assert [v["version"] for v in verified["apps"][app]] == [version]
+        assert sm.load_manifest(tmp_path / app / f"{version}.yml")["database"] == "postgres"
+
