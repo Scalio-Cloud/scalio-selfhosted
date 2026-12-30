@@ -433,3 +433,20 @@ def test_template_with_only_postgres_is_an_error():
 
 def test_template_without_services_is_an_error():
     assert "docker.json has no services" in compare_errors(t={"services": []})
+
+
+def test_postgres_05x_rust_manifest_matches_docker_json():
+    data = ROOT / "tests" / "data"
+    m = sm.load_manifest(data / "citadel-05x-scalio-app.yml")
+    t = json.loads((data / "citadel-05x-docker.json").read_text(encoding="utf-8"))
+    assert m["database"] == "postgres"
+    assert m["port"] == 8080
+    assert sm.check_schema(m) == []
+    assert sm.compare(m, t) == []
+
+    missing_db = copy.deepcopy(m)
+    missing_db["env"].pop("DATABASE_URL")
+    assert "service backend: DATABASE_URL from docker.json is missing in the manifest" in "\n".join(
+        sm.compare(missing_db, t)
+    )
+
