@@ -257,6 +257,17 @@
     "pulse": [
       {
         "images": {
+          "backend": "ghcr.io/scalio-cloud/selfhosted-scaliopulse-backend@sha256:28bc07f5ab6d5390cf2123cf8366fe7c57f2e1c669675bab34552e7ea2cf6052",
+          "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliopulse-frontend@sha256:43438ec0e490f9a398e306d85830b383d9f587d3d80991baeb6781f58f47d893"
+        },
+        "manifest_sha256": "1da5056b12bca5fbb0f9b7eb9e00a1476e9e42759b1763025d545c1134fbf15c",
+        "notes": "https://github.com/Scalio-Cloud/scalio-selfhosted/releases/tag/pulse-0.5.11",
+        "released": "2026-12-30",
+        "setup": "0.1.0",
+        "version": "0.5.11"
+      },
+      {
+        "images": {
           "backend": "ghcr.io/scalio-cloud/selfhosted-scaliopulse-backend@sha256:cb32b027a77088399e7ceedac2fd0d05621863229d236ff164c143832e8b5275",
           "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliopulse-frontend@sha256:034d0c9dfc80d57342a819ab89568e59d6e6c116650e472472a6b3e6ecddb707"
         },
@@ -316,5 +327,5 @@
   },
   "format": "scalio.selfhosted-index/v1",
   "key": "8a574227403a",
-  "updated": "2026-12-30T20:51:48Z"
+  "updated": "2026-12-30T20:53:18Z"
 }
