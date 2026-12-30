@@ -176,6 +176,17 @@
     "foundry": [
       {
         "images": {
+          "backend": "ghcr.io/scalio-cloud/selfhosted-scaliofoundry-backend@sha256:4a7522d41493be9d2d7c802c9557ca793484f2772adb7fb94c0be2754ec81de7",
+          "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliofoundry-frontend@sha256:7de3607db09ec013d6c48f318f7e283bfde962eab257b31947dfdbd9788a1012"
+        },
+        "manifest_sha256": "463b63a849943a7225588f5a808bf791b6d6107c9baee3d71efbcc3a5bf2c449",
+        "notes": "https://github.com/Scalio-Cloud/scalio-selfhosted/releases/tag/foundry-0.5.9",
+        "released": "2026-12-30",
+        "setup": "0.1.0",
+        "version": "0.5.9"
+      },
+      {
+        "images": {
           "backend": "ghcr.io/scalio-cloud/selfhosted-scaliofoundry-backend@sha256:8be0966855265ab69649b2b0b144adf06178bdafc9f35452662fe75c54f2a62e",
           "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliofoundry-frontend@sha256:6be6b40b8197f7ddccd7a04e8d9703a71f1ce2fa07592300b127e66e90b9d4c6"
         },
@@ -294,5 +305,5 @@
   },
   "format": "scalio.selfhosted-index/v1",
   "key": "8a574227403a",
-  "updated": "2026-12-30T20:48:35Z"
+  "updated": "2026-12-30T20:50:12Z"
 }
