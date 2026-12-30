@@ -3,6 +3,17 @@
     "atrium": [
       {
         "images": {
+          "backend": "ghcr.io/scalio-cloud/selfhosted-scalioatrium-backend@sha256:cdd74e32e0f196d5963b4549a0be477c2422eb919a4632f7ca715b1b20b3796e",
+          "frontend": "ghcr.io/scalio-cloud/selfhosted-scalioatrium-frontend@sha256:bf8ce2c59ee3e1aa657b325daeeb9474d1d268de2c1131bb7ff865298f0a3082"
+        },
+        "manifest_sha256": "3fb613cade89b89c49bb23986ec3bf978135e5e1cb25a1c8ef7c070fe041b776",
+        "notes": "https://github.com/Scalio-Cloud/scalio-selfhosted/releases/tag/atrium-0.5.6",
+        "released": "2026-12-30",
+        "setup": "0.1.0",
+        "version": "0.5.6"
+      },
+      {
+        "images": {
           "backend": "ghcr.io/scalio-cloud/selfhosted-scalioatrium-backend@sha256:dc88a03793eb2b4f9d65627dae2dc89c3cc46df28c8a0c59f91d9dd7c3cefad2",
           "frontend": "ghcr.io/scalio-cloud/selfhosted-scalioatrium-frontend@sha256:4a1e169958b6ac30e85b7931fbb97789ee83df74eccb848d83f1e4cdc4bc65bd"
         },
@@ -250,5 +261,5 @@
   },
   "format": "scalio.selfhosted-index/v1",
   "key": "8a574227403a",
-  "updated": "2026-12-02T05:15:48Z"
+  "updated": "2026-12-30T20:44:01Z"
 }
