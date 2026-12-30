@@ -38,6 +38,17 @@
     "beacon": [
       {
         "images": {
+          "backend": "ghcr.io/scalio-cloud/selfhosted-scaliobeacon-backend@sha256:b11bf87ffe6ed5116c57f767cb506b46ec0db665834b849d2015d26bad8692f8",
+          "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliobeacon-frontend@sha256:17ce5379635ec8d0a61a7d48a4ecaaa473d17bca4da812c5087d000f1f8adcd7"
+        },
+        "manifest_sha256": "f4e33dc7784e8316f96ef35eea425f753ee64dac58c6ab0645766508fe7963ee",
+        "notes": "https://github.com/Scalio-Cloud/scalio-selfhosted/releases/tag/beacon-0.5.8",
+        "released": "2026-12-30",
+        "setup": "0.1.0",
+        "version": "0.5.8"
+      },
+      {
+        "images": {
           "backend": "ghcr.io/scalio-cloud/selfhosted-scaliobeacon-backend@sha256:b5b0d65f21ce3efaeeb46a1e57106499267bab951ae26c36e0b5ee780abdeb89",
           "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliobeacon-frontend@sha256:66ff7ac931f6ec7b000965ddeac083422900ee865b3ce74ed8a3eed695a7a815"
         },
@@ -261,5 +272,5 @@
   },
   "format": "scalio.selfhosted-index/v1",
   "key": "8a574227403a",
-  "updated": "2026-12-30T20:44:01Z"
+  "updated": "2026-12-30T20:45:39Z"
 }
