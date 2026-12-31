@@ -68,14 +68,14 @@
     "nexus": [
       {
         "images": {
-          "backend": "ghcr.io/scalio-cloud/scalio-nexus-dev-backend-rs@sha256:ed05ee8f101b0cd58635817151fb176fb5079de78a133957da29350071fb1e99",
-          "frontend": "ghcr.io/scalio-cloud/scalio-nexus-dev-frontend@sha256:293eee3217e2cba0575be3fb4790723501859e494fc6bc2b6b875445d2a71936"
+          "backend": "ghcr.io/scalio-cloud/scalio-nexus-dev-backend-rs@sha256:d782ccdacbd249e3940b41da4855fc74c4651de6c4f7703eec65084d53209255",
+          "frontend": "ghcr.io/scalio-cloud/scalio-nexus-dev-frontend@sha256:9cc53fe3fc5f97c307b827b81ec248e580a37a44be48a9c9b4a955278abc8d46"
         },
         "manifest_sha256": "0356a50a7ef373793362a0f30ffab64237af5dac6ffef96bdfe7c06df9187599",
         "notes": "",
-        "released": "2026-12-31T12:50:34Z",
+        "released": "2026-12-31T14:01:02Z",
         "setup": "0.1.0",
-        "version": "1.5.11rc5"
+        "version": "1.5.12rc1"
       }
     ],
     "pulse": [
@@ -108,5 +108,5 @@
   "channel": "rc",
   "format": "scalio.selfhosted-index/v1",
   "key": "a877c6eee64e",
-  "updated": "2026-12-31T13:56:47Z"
+  "updated": "2026-12-31T14:01:02Z"
 }
