@@ -106,6 +106,17 @@
     "citadel": [
       {
         "images": {
+          "backend": "ghcr.io/scalio-cloud/selfhosted-scaliocitadel-backend@sha256:310c882c6789592e013f9ffc2c915472d83fbde496c4fe93846f24613d58403f",
+          "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliocitadel-frontend@sha256:e3d569f8761d23322da785dda9b9eba45914f7b935eabee99a2e1a384c7ee56e"
+        },
+        "manifest_sha256": "8a115cb77d12b87600546950d3d23be4f276ea1dff954e917e633004c7e9a464",
+        "notes": "https://github.com/Scalio-Cloud/scalio-selfhosted/releases/tag/citadel-0.5.11",
+        "released": "2027-01-02",
+        "setup": "0.1.0",
+        "version": "0.5.11"
+      },
+      {
+        "images": {
           "backend": "ghcr.io/scalio-cloud/selfhosted-scaliocitadel-backend@sha256:0f3e9e4042a21043d0a465c20c5298403503942479c62bfd20ade0bef28aacab",
           "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliocitadel-frontend@sha256:e81c8202c037410b268e2924034bdea75245e499c36c4b9c71dfd841dc65c8a5"
         },
@@ -393,5 +404,5 @@
   },
   "format": "scalio.selfhosted-index/v1",
   "key": "8a574227403a",
-  "updated": "2027-01-02T15:09:04Z"
+  "updated": "2027-01-02T15:09:07Z"
 }
