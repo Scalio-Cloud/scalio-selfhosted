@@ -222,6 +222,17 @@
     "nexus": [
       {
         "images": {
+          "backend": "ghcr.io/scalio-cloud/selfhosted-scalionexus-backend@sha256:9b2db5922654cb17a21c04a0380ac8a42c0f4549e4e9be170967e45581055e56",
+          "frontend": "ghcr.io/scalio-cloud/selfhosted-scalionexus-frontend@sha256:61e3e70732fd3df3e62767b1cd7f019f3636c121f06bb090bc5f23567175dc1d"
+        },
+        "manifest_sha256": "0356a50a7ef373793362a0f30ffab64237af5dac6ffef96bdfe7c06df9187599",
+        "notes": "https://github.com/Scalio-Cloud/scalio-selfhosted/releases/tag/nexus-1.5.13",
+        "released": "2027-01-02",
+        "setup": "0.1.0",
+        "version": "1.5.13"
+      },
+      {
+        "images": {
           "backend": "ghcr.io/scalio-cloud/selfhosted-scalionexus-backend@sha256:0b17e97327594bc3f6fc834999ed1a590e4bbe17450b289cc67c5b74128e5ebc",
           "frontend": "ghcr.io/scalio-cloud/selfhosted-scalionexus-frontend@sha256:0b726d139e2671954c7b8333e844320cbfc014ce8cb3e3b4e0e1f96258659589"
         },
@@ -338,5 +349,5 @@
   },
   "format": "scalio.selfhosted-index/v1",
   "key": "8a574227403a",
-  "updated": "2026-12-30T20:54:58Z"
+  "updated": "2027-01-02T15:08:43Z"
 }
