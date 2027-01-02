@@ -14,11 +14,11 @@ set -euo pipefail
 
 # Version des Scalio Installers im Kanal public: fest gepinnt, kein :latest. «Publish Release» von scalio-setup
 # setzt sie bei jedem Release neu (und kopiert get.sh nach index.html), danach signiert «Sign get.sh» die Datei.
-SETUP_VERSION="1.0.24"
+SETUP_VERSION="1.0.25"
 # Digest (sha256:<64 Hex>) der Images zu dieser Version, leer bis «Publish Release» ihn setzt. Mit Digest zieht Docker
 # genau diese Bytes, auch wenn jemand das Tag in der Registry verbiegt.
-SETUP_DIGEST="sha256:42f3b320ddb2c7e03a4596b9287dba2c4b359e09d9993cf4b265007f4ea1d161"
-CADDY_DIGEST="sha256:e88eb49211c6147e2810490198fac31ef6ef3a9fd8201ee36fe0ebae6cd7ea59"
+SETUP_DIGEST="sha256:f843f017b2ed2d820b96c1aea4d66e6ad5ef3ecb064e38bc4fd34e898bd9e406"
+CADDY_DIGEST="sha256:6bdd25ecb3441e7d38c1e822692b3fb3b8593723b8f446e0240514e3559f8eae"
 # Rückfall, wenn das Caddy-Image von Scalio fehlt: dieselbe Caddy-Version wie in scalio-setup caddy/Dockerfile.
 FALLBACK_CADDY="caddy:2.11.9"
 CHANNEL="${SCALIO_CHANNEL:-public}"
