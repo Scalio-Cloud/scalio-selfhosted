@@ -152,6 +152,17 @@
     "folio": [
       {
         "images": {
+          "backend": "ghcr.io/scalio-cloud/selfhosted-scaliofolio-backend@sha256:d9c239482dabe71140dccb8c4027e1ffe8da499c39a87ef179c1a3950b8da50f",
+          "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliofolio-frontend@sha256:48a5203a15f550a8690c36830765091a2d14d1cdb056f609b2b5b8bd9daefce4"
+        },
+        "manifest_sha256": "96c390a7f652be07ee187dcabd1ccc4ecf947e2e14fcc1eb7eea397409035f01",
+        "notes": "https://github.com/Scalio-Cloud/scalio-selfhosted/releases/tag/folio-0.5.10",
+        "released": "2027-01-02",
+        "setup": "0.1.0",
+        "version": "0.5.10"
+      },
+      {
+        "images": {
           "backend": "ghcr.io/scalio-cloud/selfhosted-scaliofolio-backend@sha256:3dc16e214166b8effd62da41cba1d02d422b47f7ac8d81a282c155535d8d629f",
           "frontend": "ghcr.io/scalio-cloud/selfhosted-scaliofolio-frontend@sha256:915344aca3a96b64a160c406d5b79e60c73adb381ef2b2826e216b42432438b4"
         },
@@ -382,5 +393,5 @@
   },
   "format": "scalio.selfhosted-index/v1",
   "key": "8a574227403a",
-  "updated": "2027-01-02T15:09:01Z"
+  "updated": "2027-01-02T15:09:04Z"
 }
